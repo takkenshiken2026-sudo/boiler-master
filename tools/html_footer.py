@@ -11,9 +11,11 @@
 from __future__ import annotations
 
 import html
+import re
 from pathlib import Path
 
 from tools.site_config import (
+    adsense_client_id,
     base_path,
     brand_logo_lines,
     brand_logo_size_class,
@@ -187,6 +189,42 @@ def ga4_head_snippet() -> str:
         f'gtag("config", "{mid}");\n'
         "</script>"
     )
+
+
+_ADSENSE_SCRIPT_MARKER = "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
+_ADSENSE_CLIENT_RE = re.compile(r"^ca-pub-\d+$")
+
+
+def adsense_head_snippet() -> str:
+    """全公開 HTML の <head> 内用 Google AdSense タグ（未設定・形式不正なら空）。"""
+    client = adsense_client_id().strip()
+    if not client or not _ADSENSE_CLIENT_RE.match(client):
+        return ""
+    client_esc = html.escape(client, quote=True)
+    return (
+        "<!-- Google AdSense -->\n"
+        f'<script async src="https://{_ADSENSE_SCRIPT_MARKER}?client={client_esc}"\n'
+        '     crossorigin="anonymous"></script>'
+    )
+
+
+def inject_adsense_head(html_text: str) -> str:
+    """</head> 直前に AdSense を1回だけ挿入（既存なら publisher ID を揃え直す）。"""
+    snippet = adsense_head_snippet()
+    if not snippet:
+        return html_text
+    if _ADSENSE_SCRIPT_MARKER in html_text:
+        client = adsense_client_id().strip()
+        client_esc = html.escape(client, quote=True)
+        return re.sub(
+            rf'(src="https://{re.escape(_ADSENSE_SCRIPT_MARKER)}\?client=)[^"]*(")',
+            rf"\g<1>{client_esc}\2",
+            html_text,
+            count=1,
+        )
+    if "</head>" not in html_text:
+        return html_text
+    return html_text.replace("</head>", snippet + "\n</head>", 1)
 
 
 def analytics_snippet(rel_path: Path) -> str:
