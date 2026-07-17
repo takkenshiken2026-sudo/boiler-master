@@ -31,10 +31,11 @@ from tools.index_spa_patch import (  # noqa: E402
     INDEX_NOSCRIPT_MARKER_START,
 )
 from tools.site_config import (  # noqa: E402
+    adsense_client_id,
+    adsense_publisher_id,
     base_path,
     clean_origin,
     exam_name,
-    adsense_client_id,
     ga4_measurement_id,
     load_config,
     public_url,
@@ -771,6 +772,18 @@ def _adsense_tracking(root: Path) -> list[Issue]:
     for pattern in ("articles/*/index.html", "terms/g-*.html", "q/practice/*/index.html"):
         for path in sorted(root.glob(pattern))[:1]:
             issues.extend(_adsense_page_issues(root, str(path.relative_to(root))))
+
+    ads_txt = root / "ads.txt"
+    pub = adsense_publisher_id()
+    if not ads_txt.is_file():
+        issues.append(Issue("ads.txt がありません（AdSense 要・ルートに配置）"))
+    else:
+        body = ads_txt.read_text(encoding="utf-8")
+        expected_line = f"google.com, {pub}, DIRECT, f08c47fec0942fa0"
+        if expected_line not in body:
+            issues.append(
+                Issue(f"ads.txt: AdSense 行がありません（期待: {expected_line}）")
+            )
     return issues
 
 
