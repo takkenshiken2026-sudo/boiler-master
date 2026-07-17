@@ -35,6 +35,7 @@ from tools.site_config import (
     fields,
 )
 from tools.html_footer import site_page_footer, site_page_header, site_shell_footer
+from tools.html_footer import adsense_ads_txt_body
 from tools.brand_assets import inject_brand_head
 from tools.build_index_faq_ldjson import inject_index_faq_ldjson
 from tools.index_seo_head import (
@@ -592,8 +593,24 @@ def update_index_glossary_excerpt(text: str) -> str:
     return text[:start] + replacement + text[end + len("</section>") :]
 
 
+def write_ads_txt() -> None:
+    """site-config の adsenseClientId からルート ads.txt を生成する。"""
+    body = adsense_ads_txt_body()
+    path = ROOT / "ads.txt"
+    if not body:
+        if path.is_file():
+            path.unlink()
+            print("Removed ads.txt (adsenseClientId 未設定)")
+        return
+    old = path.read_text(encoding="utf-8") if path.is_file() else None
+    if old != body:
+        path.write_text(body, encoding="utf-8")
+        print("Updated ads.txt")
+
+
 def main() -> int:
     sync_config_files()
+    write_ads_txt()
     for path in TEXT_TARGETS:
         if not path.is_file():
             continue

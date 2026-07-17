@@ -16,6 +16,7 @@ from pathlib import Path
 
 from tools.site_config import (
     adsense_client_id,
+    adsense_publisher_id,
     base_path,
     brand_logo_lines,
     brand_logo_size_class,
@@ -193,6 +194,8 @@ def ga4_head_snippet() -> str:
 
 _ADSENSE_SCRIPT_MARKER = "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
 _ADSENSE_CLIENT_RE = re.compile(r"^ca-pub-\d+$")
+# Google の Certification Authority ID（AdSense 公式ドキュメント固定値）
+ADSENSE_CERTIFICATION_AUTHORITY_ID = "f08c47fec0942fa0"
 
 
 def adsense_head_snippet() -> str:
@@ -206,6 +209,14 @@ def adsense_head_snippet() -> str:
         f'<script async src="https://{_ADSENSE_SCRIPT_MARKER}?client={client_esc}"\n'
         '     crossorigin="anonymous"></script>'
     )
+
+
+def adsense_ads_txt_body() -> str:
+    """ルート /ads.txt 用本文（未設定なら空）。"""
+    pub = adsense_publisher_id().strip()
+    if not re.fullmatch(r"pub-\d+", pub):
+        return ""
+    return f"google.com, {pub}, DIRECT, {ADSENSE_CERTIFICATION_AUTHORITY_ID}\n"
 
 
 def inject_adsense_head(html_text: str) -> str:

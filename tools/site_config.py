@@ -139,6 +139,14 @@ def adsense_client_id() -> str:
     return str(CONFIG.get("adsenseClientId") or "").strip()
 
 
+def adsense_publisher_id() -> str:
+    """ads.txt 用の pub-… ID（ca- 接頭辞を除く）。"""
+    client = adsense_client_id()
+    if client.startswith("ca-"):
+        return client[3:]
+    return client
+
+
 def copyright_text() -> str:
     configured = str(CONFIG.get("copyright") or "").strip()
     if configured:
