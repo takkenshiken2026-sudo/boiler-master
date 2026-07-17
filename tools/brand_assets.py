@@ -385,32 +385,33 @@ def _is_spa_index(rel_path: Path, html_text: str) -> bool:
 
 
 def inject_brand_head(html_text: str, rel_path: Path, *, site_root: Path | None = None) -> str:
+    from tools.html_footer import inject_adsense_head
+
     include_social = not _is_spa_index(rel_path, html_text)
     block = brand_head_markup(rel_path, site_root=site_root, include_social_image=include_social)
-    if not block:
-        return html_text
-    if MARKER in html_text:
-        html_text = re.sub(
-            rf"{re.escape(MARKER)}[\s\S]*?(?=\n<!--SITE_VERIFICATION|\n  <meta name=\"viewport\"|\n<meta name=\"viewport\")",
-            block.rstrip() + "\n",
-            html_text,
-            count=1,
+    if block:
+        if MARKER in html_text:
+            html_text = re.sub(
+                rf"{re.escape(MARKER)}[\s\S]*?(?=\n<!--SITE_VERIFICATION|\n  <meta name=\"viewport\"|\n<meta name=\"viewport\")",
+                block.rstrip() + "\n",
+                html_text,
+                count=1,
+            )
+        else:
+            html_text = re.sub(
+                r'(<meta charset="UTF-8">)',
+                r"\1\n" + block,
+                html_text,
+                count=1,
+            )
+        html_text = html_text.replace(
+            '<meta name="twitter:card" content="summary">',
+            '<meta name="twitter:card" content="summary_large_image">',
         )
-    else:
+        accent = html.escape(theme_ink())
         html_text = re.sub(
-            r'(<meta charset="UTF-8">)',
-            r"\1\n" + block,
+            r'(<meta name="theme-color" content=")[^"]*(">)',
+            rf"\g<1>{accent}\2",
             html_text,
-            count=1,
         )
-    html_text = html_text.replace(
-        '<meta name="twitter:card" content="summary">',
-        '<meta name="twitter:card" content="summary_large_image">',
-    )
-    accent = html.escape(theme_ink())
-    html_text = re.sub(
-        r'(<meta name="theme-color" content=")[^"]*(">)',
-        rf"\g<1>{accent}\2",
-        html_text,
-    )
-    return html_text
+    return inject_adsense_head(html_text)

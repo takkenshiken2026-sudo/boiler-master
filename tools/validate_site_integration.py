@@ -34,6 +34,7 @@ from tools.site_config import (  # noqa: E402
     base_path,
     clean_origin,
     exam_name,
+    adsense_client_id,
     ga4_measurement_id,
     load_config,
     public_url,
@@ -727,6 +728,52 @@ def _ga4_tracking(root: Path) -> list[Issue]:
     return issues
 
 
+_ADSENSE_SCRIPT = "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
+_ADSENSE_CLIENT_IN_SRC_RE = re.compile(
+    r'src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js\?client=([^"]+)"'
+)
+
+
+def _adsense_page_issues(root: Path, rel: str) -> list[Issue]:
+    """公開 HTML の AdSense スニペット整合性（未設定時はスキップ）。"""
+    expected = adsense_client_id()
+    if not expected:
+        return []
+    if any(rel.startswith(p) for p in _GA4_SKIP_PREFIXES):
+        return []
+    path = root / rel
+    if not path.is_file():
+        return []
+    text = path.read_text(encoding="utf-8")
+    if _is_guide_retire_redirect(text):
+        return []
+    issues: list[Issue] = []
+    if _ADSENSE_SCRIPT not in text:
+        issues.append(Issue(f"{rel}: AdSense スクリプトがありません"))
+        return issues
+    m = _ADSENSE_CLIENT_IN_SRC_RE.search(text)
+    if not m or m.group(1) != expected:
+        got = m.group(1) if m else "(なし)"
+        issues.append(Issue(f"{rel}: AdSense client 不一致（期待 {expected!r}、実際 {got!r}）"))
+    head = text.split("</head>", 1)[0] if "</head>" in text else ""
+    if _ADSENSE_SCRIPT not in head:
+        issues.append(Issue(f"{rel}: AdSense スクリプトが <head> 外にあります"))
+    return issues
+
+
+def _adsense_tracking(root: Path) -> list[Issue]:
+    """site-config の adsenseClientId があるとき、主要ページの head 設置を検証。"""
+    if not adsense_client_id():
+        return []
+    issues: list[Issue] = []
+    for rel in ("index.html", "about.html", "privacy.html", "related-sites.html", "articles/index.html"):
+        issues.extend(_adsense_page_issues(root, rel))
+    for pattern in ("articles/*/index.html", "terms/g-*.html", "q/practice/*/index.html"):
+        for path in sorted(root.glob(pattern))[:1]:
+            issues.extend(_adsense_page_issues(root, str(path.relative_to(root))))
+    return issues
+
+
 def _static_chrome(root: Path) -> list[Issue]:
     """docs/site-chrome.md — ヘッダー topnav 統一・旧 q-static-header 禁止。"""
     issues: list[Issue] = []
@@ -840,6 +887,7 @@ def main() -> int:
     issues.extend(_responsive_css_source(root))
     issues.extend(_viewport_and_static_css(root))
     issues.extend(_ga4_tracking(root))
+    issues.extend(_adsense_tracking(root))
     issues.extend(_static_page_site_leaks(root))
     issues.extend(_guide_index_picks(root))
 
