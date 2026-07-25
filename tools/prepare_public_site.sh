@@ -38,7 +38,7 @@ do
   fi
   cp "$f" "$OUT/"
 done
-for d in articles q terms; do
+for d in articles q terms contact; do
   if [[ -d "$ROOT/$d" ]]; then
     cp -R "$ROOT/$d" "$OUT/"
   fi

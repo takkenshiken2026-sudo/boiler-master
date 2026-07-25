@@ -108,6 +108,11 @@ def contact_url() -> str:
     return str(CONFIG.get("contactUrl") or "#")
 
 
+def contact_form_url() -> str:
+    """実際の問い合わせ手段（Google フォーム等）。未設定なら contactUrl。"""
+    return str(CONFIG.get("contactFormUrl") or contact_url())
+
+
 def base_path() -> str:
     """SPA のサブパス（例: /fp3）。未設定なら空。"""
     raw = str(CONFIG.get("basePath") or "").strip().rstrip("/")
