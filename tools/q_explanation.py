@@ -1214,6 +1214,92 @@ def build_choice_commentary(page: dict, row: dict) -> list[tuple[int, str, str]]
     return items
 
 
+# 肢別注記が未記入のとき合成される定型フォールバック文（infer_wrong_choice_note /
+# _choice_specific_lead / _wrong_choice_absolute_hint 由来）。全ページで同一フレーズに
+# なるため AdSense/GSC の重複・低品質シグナルになる（CLAUDE.md 絶対ルール①）。
+# 文単位で該当文だけを除去し、肢固有の実質（「正答の根拠は…」等）は残す。
+_TEMPLATE_SENTENCE_SIGNATURES = (
+    r"設問の求め方と照らすと正答になりません",
+    r"本問の正答[（(]?\d*[）)]?とは論点が異なります",
+    r"とは異なる内容です",
+    r"一見もっともらしいですが",
+    r"学習・制度・実務の観点で問題がある記述ではありません",
+    r"単体では妥当な学習法・対応に当たります",
+    r"として選ぶ正答にはなりません",
+    r"「必ず」「常に」「全く」などの断定は",
+    r"言い過ぎ・取り違えがないか確認してください",
+    r"正答が示す要件・リスク・手続と矛盾していないか",
+    r"本問で選ぶべき正答は[（(]?\d",
+    r"この肢の記述は、その論点とは一致しません",
+    r"正しいもの／誤っているもの／最も適切でないもの",
+    r"誤答肢との差分を一行メモに残してください",
+    r"との差分を一行メモに残し、同分野の過去問",
+    r"形式では、正しそうな肢が複数あることがあります",
+    r"最も不適切な一つだけを選びます",
+    r"よくある誤解は",
+    r"四肢を比較して選んでください",
+    r"単体では適切な学習法・正しい対応に当たります",
+    r"学習効果を著しく損ね",
+    r"最も不適切」と言えます",
+    r"設問文の「最も適切でない」を先に線引き",
+    r"各肢の主語・客体・数字・期限・手続の順序が設問条件と合うか",
+)
+_TEMPLATE_SENTENCE_RE = re.compile("|".join(_TEMPLATE_SENTENCE_SIGNATURES))
+
+
+def _split_sentences_quote_aware(text: str) -> list[str]:
+    """。！？で分割するが、「」の内側の句点では切らない（誤分割防止）。"""
+    sents: list[str] = []
+    buf: list[str] = []
+    depth = 0
+    for ch in text:
+        buf.append(ch)
+        if ch in "「『":
+            depth += 1
+        elif ch in "」』":
+            depth = max(0, depth - 1)
+        elif ch in "。！？!?" and depth == 0:
+            sents.append("".join(buf))
+            buf = []
+    if buf:
+        sents.append("".join(buf))
+    return sents
+
+
+def strip_template_sentences(note: str) -> str:
+    """合成された定型フォールバック文を文単位で除去し、実質部分だけ残す。"""
+    n = norm(note)
+    if not n:
+        return ""
+    kept = [
+        s
+        for sent in _split_sentences_quote_aware(n)
+        for s in [sent.strip()]
+        if s and not _TEMPLATE_SENTENCE_RE.search(s)
+    ]
+    return dedupe_prose("".join(kept)).strip()
+
+
+def _dedupe_wrong_items(items: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """脱定型後に同一文へ収れんした注記の肢番号をまとめ直す。"""
+    order: list[str] = []
+    by_note: dict[str, list[str]] = {}
+    for label, note in items:
+        key = _normalize_for_compare(note)
+        if key not in by_note:
+            by_note[key] = []
+            order.append(key)
+        by_note[key].append(label)
+    out: list[tuple[str, str]] = []
+    seen_note: dict[str, str] = {}
+    for label, note in items:
+        seen_note[_normalize_for_compare(note)] = note
+    for key in order:
+        labels = "、".join(by_note[key])
+        out.append((labels, seen_note[key]))
+    return out
+
+
 def build_explanation_html(page: dict, row: dict) -> str:
     base = norm(row.get("explanation")) or "（解説は未入力です。）"
     if page.get("is_invalidated") or page.get("correct") is None:
@@ -1278,6 +1364,23 @@ def build_explanation_html(page: dict, row: dict) -> str:
                     )
         elif correct_body:
             correct_inner.append(f"<p>{text_to_html(correct_body)}</p>")
+        if not correct_inner:
+            # correct_body が summary と重複して落ちた等で正解の理由が空になった場合、
+            # CSV の実質記述を出して定型注記だけのページ化を防ぐ（AdSense/GSC 対策）。
+            lead = norm(
+                strip_template_sentences(
+                    norm(row.get("explanation_correct"))
+                    or norm(row.get("explanation_summary"))
+                    or norm(row.get("explanation"))
+                )
+            )
+            if (
+                lead
+                and len(lead) >= 8
+                and lead != "（解説は未入力です。）"
+                and not _is_redundant_answer_lead(lead, correct)
+            ):
+                correct_inner.append(f"<p>{text_to_html(lead)}</p>")
         if correct_inner:
             parts.append(
                 '<section class="q-exp-section" aria-labelledby="q-exp-correct-h">'
@@ -1286,9 +1389,24 @@ def build_explanation_html(page: dict, row: dict) -> str:
             parts.extend(correct_inner)
             parts.append("</section>")
 
-        wrong_items = collapse_wrong_choice_items(
+        raw_wrong = collapse_wrong_choice_items(
             page, row, build_choice_commentary(page, row)
         )
+        # 定型フォールバック文を除去し、実質の残る注記だけを採用する。
+        stripped_wrong = [
+            (nums, cleaned)
+            for nums, note in raw_wrong
+            for cleaned in [strip_template_sentences(note)]
+            if cleaned
+        ]
+        if stripped_wrong:
+            wrong_items = _dedupe_wrong_items(stripped_wrong)
+        elif correct_inner:
+            # 正解の理由がある場合は、定型だけの「他の選択肢」を丸ごと省く。
+            wrong_items = []
+        else:
+            # 正解の理由も実質注記も無いページは空解説を避け原文を残す。
+            wrong_items = raw_wrong
         if wrong_items:
             lis = "".join(
                 f'<li class="q-exp-choice-item">'
