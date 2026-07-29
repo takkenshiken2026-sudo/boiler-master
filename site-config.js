@@ -145,8 +145,10 @@ window.SITE_CONFIG = {
     "url": "https://note.com/shikaku_master/n/n94a097341ab6",
     "modeTitle": "予想模試（PDF・3回分）",
     "modePurpose": "本番形式の40問で実力確認したい",
-    "priceLabel": "¥590",
+    "priceLabel": "¥980",
     "scoreMeta": "40問×3",
-    "scoreLead": "本番形式の40問"
+    "scoreLead": "本番形式の40問",
+    "image": "images/affiliate/boiler-moshi2026.webp",
+    "imageAlt": "2級ボイラー技士試験 2026年版 本番想定模試（PDF・3回分・¥980）"
   }
 };
