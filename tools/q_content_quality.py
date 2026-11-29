@@ -156,7 +156,7 @@ def ichimon_body_already_states_truth(body: str, *, is_true: bool) -> bool:
     if not b:
         return False
     if is_true:
-        return bool(re.search(r"正しい内容|正当である|適切である|○\s*が正答|答えは\s*○", b))
+        return bool(re.search(r"正しい内容|正しい記述|記述のとおり|正しい関係|正しい手順|正当である|適切である|○\s*が正答|答えは\s*○", b))
     return bool(re.search(r"誤り|誤った|不適切|×\s*が正答|答えは\s*×|正しくない", b))
 
 

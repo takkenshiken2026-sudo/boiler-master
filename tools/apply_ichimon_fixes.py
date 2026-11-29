@@ -138,7 +138,16 @@ def main() -> int:
         w.writerows(mrows)
 
     print(f"applied {applied} rows from {len(fixes)} groups")
-    return 0
+    # 丁寧版の解説（tools/ichimon_expl）があれば続けて反映する
+    return _apply_expl()
+
+
+def _apply_expl() -> int:
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("apply_ichimon_expl", ROOT / "tools" / "apply_ichimon_expl.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.main()
 
 
 if __name__ == "__main__":

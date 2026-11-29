@@ -370,7 +370,7 @@ h2.section-label .tip-icon{width:13px;height:13px;font-size:9px}
 .ichi-result-badge{font-size:var(--fs-sub);font-weight:var(--fw-strong);margin-bottom:6px}
 .ichi-result-badge.ok{color:#1a7a40}
 .ichi-result-badge.ng{color:#c0392b}
-.ichi-result-exp{font-size:var(--fs-body);color:var(--text2);line-height:1.75;overflow:visible;white-space:normal}
+.ichi-result-exp{font-size:var(--fs-body);color:var(--text2);line-height:1.75;overflow:visible;white-space:pre-line}
 .ichi-next-btn{width:100%;padding:13px;background:var(--ink);border:none;border-radius:var(--r);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font);transition:opacity .15s;display:none}
 .ichi-next-btn.show{display:block}
 .ichi-next-btn:hover{opacity:.82}
@@ -3790,7 +3790,8 @@ function adaptExplanationForIchimondou(text) {
     .replace(/^[）】〕]\s+/g, '')
     .replace(/[、，。\s　]+$/, '')
     .replace(/\s*[、，]+\s*[、，。]+/g, '、')
-    .replace(/\s+/g, ' ')
+    .replace(/[^\S\n]+/g, ' ')
+    .replace(/\s*\n\s*/g, '\n')
     .replace(/[（(]\s*$/g, '')
     .replace(/^\s*[）)]/g, '')
     .trim();
