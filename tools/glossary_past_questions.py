@@ -63,6 +63,7 @@ def load_past_question_index(root_key: str = "") -> list[dict]:
         index.append(
             {
                 "year": year,
+                "year_label": (row.get("exam_wareki") or "").strip() or f"{year}年",
                 "qno": qno,
                 "category": (row.get("category") or "").strip(),
                 "hay": hay,
@@ -100,7 +101,7 @@ def find_past_questions_for_term(
 
 
 def example_from_past_hit(hit: dict, term: str) -> tuple[str, str]:
-    q = f"（{hit['year']}年 第{hit['qno']}問）{_preview(hit['stem'], 100)}"
+    q = f"（{hit.get('year_label') or str(hit['year']) + '年'} 第{hit['qno']}問）{_preview(hit['stem'], 100)}"
     cor = hit.get("correct") or ""
     if cor.isdigit():
         ans = f"正答は選択肢{cor}です。用語「{term}」が問われた過去問のため、解説と条文の対応を確認してください。"
@@ -117,7 +118,7 @@ def past_questions_section_html(hits: list[dict], rel_path: Path, *, section_num
     links = []
     for h in hits:
         href = html.escape(f"{prefix}{h['href_rel']}")
-        label = html.escape(f"{h['year']}年 第{h['qno']}問（{h['category']}）")
+        label = html.escape(f"{h.get('year_label') or str(h['year']) + '年'} 第{h['qno']}問（{h['category']}）")
         links.append(f'<a class="related-link" href="{href}">{label}</a>')
     num_html = (
         f'<span class="section-heading-num">{section_num}</span>' if section_num is not None else ""

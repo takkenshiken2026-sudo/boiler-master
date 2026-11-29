@@ -87,7 +87,7 @@ def load_question_catalog(root: Path) -> list[dict]:
                     "category": cat,
                     "tags": parse_tags(norm(row.get("tags"))),
                     "text": stem,
-                    "title": f"{year}年 第{qno}問",
+                    "title": f"{norm(row.get('exam_wareki')) or f'{year}年'} 第{qno}問",
                     "preview": stem_preview(stem),
                 }
             )
@@ -158,7 +158,7 @@ def current_ref_from_page(page: dict, *, mode: str) -> dict:
             "category": norm(page.get("category")),
             "tags": list(page.get("tags") or []),
             "text": stem,
-            "title": f"{year}年 第{qno}問",
+            "title": f"{norm(page.get('wareki') or page.get('exam_wareki')) or f'{year}年'} 第{qno}問",
             "preview": stem_preview(stem),
         }
     if mode == "practice":
