@@ -4,7 +4,9 @@
 各 fix ファイルは次の形式:
     MC = {
         1: {"e": "正答の解説（省略時は現行を維持）",
-            "c": {1: "肢1の解説", 2: "...", ...}},   # 正答以外の4肢（実践問題の肢番号）
+            "c": {1: "肢1の解説", 2: "...", ...},    # 正答以外の4肢（実践問題の肢番号）
+            "ch": {4: "差し替える選択肢の文"},      # 任意。内容が誤っている選択肢の訂正
+            "st": "差し替える問題文"},               # 任意。問題文の訂正
     }
 過去問表示（past_questions.csv）は note の ORG560-番号で実践問題と対応し、
 選択肢の並びが異なるため、選択肢の文で照合して肢番号を付け直す。
@@ -100,6 +102,36 @@ def main() -> int:
         print("\n".join(errors), file=sys.stderr)
         print(f"NG: {len(errors)} 件", file=sys.stderr)
         return 1
+
+    # 選択肢文の訂正（実践・オリジナル・過去問表示の全てに反映）
+    orig_by_no = {int(r["question_no"]): r for r in orows}
+    renamed: dict[int, dict[str, str]] = {}
+    for qno, fix in fixes.items():
+        for i, new in fix.get("ch", {}).items():
+            old = by_no[qno][f"choice_{i}"]
+            renamed.setdefault(qno, {})[old] = new
+            by_no[qno][f"choice_{i}"] = new
+            o = orig_by_no.get(qno)
+            if o is not None and o[f"choice_{i}"] == old:
+                o[f"choice_{i}"] = new
+    for qno, fix in fixes.items():
+        if fix.get("st"):
+            old_stem = by_no[qno]["stem"]
+            by_no[qno]["stem"] = fix["st"]
+            o = orig_by_no.get(qno)
+            if o is not None and o["stem"] == old_stem:
+                o["stem"] = fix["st"]
+            for r in arows:
+                m = re.search(r"ORG560-(\d+)", r.get("note", ""))
+                if m and int(m.group(1)) == qno and r["stem"] == old_stem:
+                    r["stem"] = fix["st"]
+    for r in arows:
+        m = re.search(r"ORG560-(\d+)", r.get("note", ""))
+        if m and int(m.group(1)) in renamed:
+            for i in range(1, 6):
+                t = r[f"choice_{i}"]
+                if t in renamed[int(m.group(1))]:
+                    r[f"choice_{i}"] = renamed[int(m.group(1))][t]
 
     # 実践問題 → 選択肢文ごとの解説
     text_notes: dict[int, dict[str, str]] = {}
