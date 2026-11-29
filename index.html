@@ -370,7 +370,7 @@ h2.section-label .tip-icon{width:13px;height:13px;font-size:9px}
 .ichi-result-badge{font-size:var(--fs-sub);font-weight:var(--fw-strong);margin-bottom:6px}
 .ichi-result-badge.ok{color:#1a7a40}
 .ichi-result-badge.ng{color:#c0392b}
-.ichi-result-exp{font-size:var(--fs-body);color:var(--text2);line-height:1.75;overflow:visible;white-space:normal}
+.ichi-result-exp{font-size:var(--fs-body);color:var(--text2);line-height:1.75;overflow:visible;white-space:pre-line}
 .ichi-next-btn{width:100%;padding:13px;background:var(--ink);border:none;border-radius:var(--r);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font);transition:opacity .15s;display:none}
 .ichi-next-btn.show{display:block}
 .ichi-next-btn:hover{opacity:.82}
@@ -493,7 +493,7 @@ h2.section-label .tip-icon{width:13px;height:13px;font-size:9px}
 .exp-verdict{font-weight:700;font-size:var(--fs-body);margin-bottom:8px;display:flex;align-items:center;gap:7px;font-family:var(--font)}
 .exp-correct .exp-verdict{color:var(--green)}
 .exp-wrong   .exp-verdict{color:var(--red)}
-.exp-text{color:var(--text);margin-bottom:10px}
+.exp-text{color:var(--text);margin-bottom:10px;white-space:pre-line}
 .exp-time{font-size:14px;color:var(--text3);font-family:var(--mono)}
 /* ===== RICH EXPLANATION (実践演習) ===== */
 .rich-exp{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
@@ -1290,7 +1290,8 @@ body.is-solving .site-footer{display:none!important}
       "name": "節炭器の水漏れが疑われる兆候として、適切なものは次のうちどれか。",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "節炭器漏れでは煙道側への水漏れ、給水量変化、排ガス状態変化などに注意する。"
+        "text": "節炭器の管から水が漏れると、その水が煙道の側へ出て煙道の中が湿ったり、給水量が異常に増えたりします。排ガスの状態の変化にも注意して、漏れを早く見つけます。
+覚え方：節炭器の漏れ＝煙道の湿り・給水量の増加。"
       }
     },
     {
@@ -1298,15 +1299,17 @@ body.is-solving .site-footer{display:none!important}
       "name": "ウォータハンマが起こりやすい状況として、適切なものは次のうちどれか。",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "蒸気配管内の復水はウォータハンマの原因となるため、ドレン排出が重要である。"
+        "text": "蒸気配管の中に復水（ドレン）がたまっていると、その水が蒸気に押されて管の曲がり部などに激しくぶつかり、ウォータハンマが起こります。配管に傾斜を付け、蒸気トラップでドレンを抜くことが大切です。
+覚え方：配管内の復水＝ウォータハンマ。"
       }
     },
     {
       "@type": "Question",
-      "name": "理論空気量に関する記述として、適切なものは次のうちどれか。",
+      "name": "炉内圧が正圧になりすぎた場合の問題として、適切なものは次のうちどれか。",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "理論空気量は完全燃焼に必要な最小空気量で、実際には過剰空気を加える。"
+        "text": "炉内の圧力が大気圧より高くなりすぎると、たき口やのぞき窓、すき間から火炎や燃焼ガスが噴き出すおそれがあります。作業者のやけどや火災などの危険につながります。
+覚え方：炉内が正圧すぎ＝火炎やガスの噴出。"
       }
     },
     {
@@ -1314,7 +1317,8 @@ body.is-solving .site-footer{display:none!important}
       "name": "安全弁の調整に関する記述として、適切なものは次のうちどれか。",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "安全弁は過圧防止の重要装置であり、勝手な調整や固定は危険である。"
+        "text": "安全弁は過圧を防ぐ大切な装置で、吹出し圧力は決められた値に調整されています。みだりに調整を変えたり、弁を固定して働かないようにしたりすると、破裂事故の危険があります。
+覚え方：安全弁はみだりに調整しない。"
       }
     },
     {
@@ -1322,7 +1326,8 @@ body.is-solving .site-footer{display:none!important}
       "name": "空気予熱器で燃焼用空気を予熱する利点として、適切なものは次のうちどれか。",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "空気予熱器は排熱を利用して燃焼用空気を温め、効率改善に寄与する。"
+        "text": "空気予熱器で燃焼用空気を温めると、燃料に火が付きやすくなって燃焼が良くなります。また排ガスの熱を回収するため排ガス熱損失が減り、ボイラー効率が上がります。
+覚え方：空気予熱＝燃焼改善と効率向上。"
       }
     },
     {
@@ -1330,7 +1335,8 @@ body.is-solving .site-footer{display:none!important}
       "name": "給水ポンプのキャビテーションに関する記述として、適切なものは次のうちどれか。",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "キャビテーションはポンプ内で気泡が発生・崩壊し、性能低下や損傷につながる現象である。"
+        "text": "キャビテーションは、ポンプの吸込み側の圧力が下がるなどして水の中に気泡ができ、それがつぶれる現象です。騒音や振動が起こり、ポンプの性能が落ちたり羽根車が傷んだりします。
+覚え方：キャビテーション＝気泡の発生と崩壊。"
       }
     },
     {
@@ -1338,7 +1344,8 @@ body.is-solving .site-footer{display:none!important}
       "name": "水面計を2個設ける趣旨として、適切なものは次のうちどれか。",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "水面計は低水位事故防止に重要で、複数設置により確認の信頼性を高める。"
+        "text": "水面計が1個だけだと、それが故障したときに水位がわからなくなります。2個設けておけば、一方に異常があってももう一方で水位を確かめられ、水位の確認の信頼性が高まります。
+覚え方：水面計2個＝確認の信頼性。"
       }
     },
     {
@@ -1346,7 +1353,8 @@ body.is-solving .site-footer{display:none!important}
       "name": "安全弁の弁座漏れがある場合の影響として、適切なものは次のうちどれか。",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "安全弁の漏れは蒸気損失や機能低下の原因となるため点検が必要である。"
+        "text": "安全弁の弁座から蒸気が漏れると、蒸気が無駄に失われるうえ、弁座が傷んで正しく作動しなくなるおそれがあります。漏れがあるときは原因を調べて修理します。安全弁の漏れを止めるために、ばねを強く締めてはなりません。
+覚え方：安全弁の漏れ＝損失と作動不良。"
       }
     },
     {
@@ -1354,7 +1362,8 @@ body.is-solving .site-footer{display:none!important}
       "name": "圧力計の目盛範囲に関する記述として、適切なものは次のうちどれか。",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "圧力計は運転圧力と安全管理に必要な範囲を読み取れるものを用いる。"
+        "text": "圧力計の目盛範囲は、ふだんの使用圧力を読み取りやすく、圧力が上がりすぎたときにも確かめられる広さが必要です。法令では、最大指度を最高使用圧力の1.5倍以上3倍以下と定めています。
+覚え方：目盛範囲は最高使用圧力の1.5〜3倍。"
       }
     },
     {
@@ -1362,7 +1371,8 @@ body.is-solving .site-footer{display:none!important}
       "name": "インタロックに関する記述として、適切なものは次のうちどれか。",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "燃焼安全では、送風や火炎検出などの条件を満たさないと燃料供給しない制御が重要である。"
+        "text": "インタロックは、決められた条件が満たされないと次の動作を許さない仕組みです。例えばプレパージが終わっていなかったり、送風されていなかったりすると、燃料を送って燃焼を始めることができません。
+覚え方：インタロック＝条件がそろわないと動かない。"
       }
     }
   ]
@@ -3790,7 +3800,8 @@ function adaptExplanationForIchimondou(text) {
     .replace(/^[）】〕]\s+/g, '')
     .replace(/[、，。\s　]+$/, '')
     .replace(/\s*[、，]+\s*[、，。]+/g, '、')
-    .replace(/\s+/g, ' ')
+    .replace(/[^\S\n]+/g, ' ')
+    .replace(/\s*\n\s*/g, '\n')
     .replace(/[（(]\s*$/g, '')
     .replace(/^\s*[）)]/g, '')
     .trim();

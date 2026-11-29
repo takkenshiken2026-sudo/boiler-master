@@ -845,6 +845,19 @@ a.site-page-brand:hover {
 .q-exp-section p:last-child {
   margin-bottom: 0;
 }
+.q-exp-tip {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent-border);
+  background: var(--accent-soft);
+  border-radius: 4px;
+  line-height: 1.7;
+}
+
+.q-exp-tip strong {
+  margin-right: 4px;
+}
+
 .q-exp-correct-opt {
   margin-top: 10px;
   padding: 10px 12px;

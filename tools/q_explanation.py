@@ -1380,13 +1380,26 @@ def build_explanation_html(page: dict, row: dict) -> str:
             kept.append(p if p.endswith("。") else p + "。")
         correct_body = dedupe_prose("\n\n".join(kept))
 
+    # 丁寧版（「結論・理由」＋「覚え方：」）として執筆済みの正解解説は、
+    # 重複除去などの自動加工をせずにそのまま出す。
+    authored = norm(row.get("explanation_correct"))
+    m_auth_tip = re.search(r"\s*覚え方：\s*(.+)$", authored, flags=re.S) if authored else None
+
     parts: list[str] = ['<div class="q-exp">']
     correct = page.get("correct")
     if correct and not page.get("is_invalidated"):
         correct_indices = correct_choice_indices(correct)
         numbered = parse_numbered_choice_notes(norm(row.get("explanation")))
         correct_inner: list[str] = []
-        if len(correct_indices) > 1:
+        if m_auth_tip and len(correct_indices) == 1:
+            auth_body = authored[: m_auth_tip.start()].strip()
+            if auth_body:
+                correct_inner.append(f"<p>{text_to_html(auth_body)}</p>")
+            correct_inner.append(
+                f'<p class="q-exp-tip"><strong>覚え方</strong>　'
+                f"{text_to_html(norm(m_auth_tip.group(1)))}</p>"
+            )
+        elif len(correct_indices) > 1:
             if correct_body and not numbered:
                 correct_inner.append(f"<p>{text_to_html(correct_body)}</p>")
             for idx in sorted(correct_indices):
@@ -1555,6 +1568,11 @@ def build_ichimon_explanation_html(page: dict, row: dict) -> str:
     opposite = norm(row.get("explanation_opposite"))
     point = norm(row.get("explanation_point"))
     base = strip_four_choice_leak(norm(row.get("explanation")) or "（解説は未入力です。）")
+    tip = ""
+    m_tip = re.search(r"\s*覚え方：\s*(.+)$", correct_body, flags=re.S)
+    if m_tip:
+        tip = norm(m_tip.group(1))
+        correct_body = correct_body[: m_tip.start()].strip()
 
     if not summary and not correct_body and not point:
         leg_summary, leg_body = split_legacy_ichimon_explanation(
@@ -1581,6 +1599,10 @@ def build_ichimon_explanation_html(page: dict, row: dict) -> str:
     )
     if correct_body:
         parts.append(f"<p>{text_to_html(correct_body)}</p>")
+    if tip:
+        parts.append(
+            f'<p class="q-exp-tip"><strong>覚え方</strong>　{text_to_html(tip)}</p>'
+        )
     if not ichimon_body_already_states_truth(
         f"{summary}\n{correct_body}", is_true=is_true
     ):

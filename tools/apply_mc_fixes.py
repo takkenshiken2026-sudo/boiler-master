@@ -46,6 +46,16 @@ def load_fixes() -> dict[int, dict]:
             if k in merged:
                 raise SystemExit(f"重複: {k} ({path.name})")
             merged[int(k)] = v
+    # 丁寧版の正解解説（結論・理由＋「覚え方：」）で "e" を上書きする
+    expl_dir = ROOT / "tools" / "mc_expl"
+    for path in sorted(expl_dir.glob("*.py")) if expl_dir.is_dir() else []:
+        spec = importlib.util.spec_from_file_location(path.stem, path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        for k, v in mod.E.items():
+            if int(k) not in merged:
+                raise SystemExit(f"選択肢解説のない問題: {k} ({path.name})")
+            merged[int(k)] = {**merged[int(k)], "e": v}
     return merged
 
 
