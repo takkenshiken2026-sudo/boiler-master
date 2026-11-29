@@ -738,6 +738,10 @@ def resolve_wrong_choice_note(
         )
     brief = _brief_wrong_note_from_choice(choice_text)
     note = norm(csv_note)
+    if _is_authored_choice_note(note):
+        # CSV に肢ごとの理由が個別に書かれている場合はそのまま採用する
+        # （短い注記を定型の推論文で置き換えると、かえって定型文ページになる）。
+        return dedupe_prose(note)
     if note and _is_generic_wrong_note(note):
         note = ""
     if note and re.search(r"が示す論点とずれています", note):
@@ -1121,6 +1125,36 @@ def _wrong_note_dedupe_key(note: str) -> str:
     n = re.sub(r"（\d+）", "", n)
     n = re.sub(r"「[^」]{20,}」", "", n)
     return _normalize_for_compare(n)
+
+
+_GENERIC_WRONG_NOTE_MARKERS = (
+    r"一見もっともらしい",
+    r"学習・制度・実務の観点",
+    r"記述自体としては正しい",
+    r"最も適切でない.*形式では、正しそうな肢",
+    r"正答の論点（.+）と両立しない",
+    r"が示す論点とずれています",
+    r"単体では適切な学習法・正しい対応",
+    r"設問形式の読み違え",
+    r"単独の記述としては法令上妥当",
+    r"問題文の条件（",
+    r"基準と照らすと正答になりません",
+    r"制度・手続・学習法のいずれかの観点",
+    r"正答の解説と、主体・手続・効果",
+    r"両立しない限定語・主体・手順",
+)
+
+
+def _is_authored_choice_note(note: str) -> bool:
+    """肢ごとに個別に書かれた注記か（定型の目印を含まず、文として完結している）。"""
+    n = norm(note)
+    if len(n) < 15 or not n.endswith("。"):
+        return False
+    if _is_enrich_boilerplate_note(n):
+        return False
+    if _TEMPLATE_SENTENCE_RE.search(n):
+        return False
+    return not any(re.search(p, n) for p in _GENERIC_WRONG_NOTE_MARKERS)
 
 
 def _is_generic_wrong_note(note: str) -> bool:
